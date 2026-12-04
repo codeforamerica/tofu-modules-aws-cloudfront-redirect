@@ -2,8 +2,22 @@ variable "create_records" {
   type        = bool
   description = <<-EOT
     Create DNS records using Route 53. A hosted zone matching the source domain
-    must exist. If `false`, the certificate must be manually validated. Only
-    applies when `create_distribution` is `true`.
+    must exist. If `false`, validation records must be created some other way;
+    see `validate_certificate`. Only applies when `create_distribution` is
+    `true`.
+    EOT
+  default     = true
+}
+
+variable "validate_certificate" {
+  type        = bool
+  description = <<-EOT
+    Wait for the ACM certificate to validate before the distribution is
+    created or updated. Always treated as `true` when `create_records` is
+    `true`. Set to `false` only for a staged apply where `create_records` is
+    `false` and DNS validation records are created out of band — this lets a
+    first apply produce `certificate_validation_records` without blocking on
+    validation.
     EOT
   default     = true
 }
