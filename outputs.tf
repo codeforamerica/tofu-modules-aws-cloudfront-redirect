@@ -7,6 +7,15 @@ output "certificate_validation_records" {
   } : null
 }
 
+output "certificate_arn" {
+  description = "The ARN of the ACM certificate. Only populated when `create_distribution` is `true`."
+  value = var.create_distribution ? (
+    local.validate_certificate
+    ? aws_acm_certificate_validation.this["this"].certificate_arn
+    : aws_acm_certificate.this["this"].arn
+  ) : null
+}
+
 output "cloudfront_dns" {
   description = <<-EOT
     DNS information for the CloudFront distribution needed to create DNS

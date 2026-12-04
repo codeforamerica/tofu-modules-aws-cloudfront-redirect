@@ -22,7 +22,7 @@ resource "aws_cloudfront_function" "this" {
 #trivy:ignore:AVD-AWS-0010
 resource "aws_cloudfront_distribution" "this" {
   # Skip distribution creation when attaching the function to an existing distribution.
-  for_each = var.create_distribution ? toset(["this"]) : toset([])
+  for_each        = var.create_distribution ? toset(["this"]) : toset([])
   enabled         = true
   comment         = "Redirect ${local.fqdn} to ${var.destination}."
   is_ipv6_enabled = true
@@ -59,7 +59,7 @@ resource "aws_cloudfront_distribution" "this" {
     max_ttl                = 0
     compress               = false
     # Data source is for_each-based, so ["this"] key is required.
-    cache_policy_id        = data.aws_cloudfront_cache_policy.endpoint["this"].id
+    cache_policy_id = data.aws_cloudfront_cache_policy.endpoint["this"].id
 
     function_association {
       event_type   = "viewer-request"
@@ -74,8 +74,8 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   viewer_certificate {
-    # Certificate is for_each-based, so ["this"] key is required.
-    acm_certificate_arn      = aws_acm_certificate.this["this"].arn
+    # Certificate/validation are for_each-based, so ["this"] key is required.
+    acm_certificate_arn      = local.validate_certificate ? aws_acm_certificate_validation.this["this"].certificate_arn : aws_acm_certificate.this["this"].arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }
@@ -85,7 +85,7 @@ resource "aws_cloudfront_distribution" "this" {
 
 resource "aws_acm_certificate" "this" {
   # Certificate is only needed when this module manages the distribution.
-  for_each = var.create_distribution ? toset(["this"]) : toset([])
+  for_each          = var.create_distribution ? toset(["this"]) : toset([])
   domain_name       = var.source_domain
   validation_method = "DNS"
 
@@ -133,8 +133,8 @@ resource "aws_route53_record" "validation" {
 }
 
 resource "aws_acm_certificate_validation" "this" {
-  # Certificate validation only runs when this module creates the certificate.
-  for_each = var.create_distribution && var.create_records ? toset(["this"]) : toset([])
-  certificate_arn = aws_acm_certificate.this["this"].arn
-  validation_record_fqdns = [for record in aws_route53_record.validation : record.fqdn]
+  # Without create_records, fqdns are omitted and ACM just waits on records created elsewhere.
+  for_each                = var.create_distribution && local.validate_certificate ? toset(["this"]) : toset([])
+  certificate_arn         = aws_acm_certificate.this["this"].arn
+  validation_record_fqdns = var.create_records ? [for record in aws_route53_record.validation : record.fqdn] : null
 }
