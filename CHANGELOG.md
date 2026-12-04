@@ -11,7 +11,6 @@ and this project adheres to
 ### Feat
 
 - Supporting waiting for certificate validation even when the module isn't creating the records. (DEV-446) (#14)
-- wait for certificate validation when create_records is false (DEV-446)
 
 ## 1.3.0 (2026-07-24)
 
