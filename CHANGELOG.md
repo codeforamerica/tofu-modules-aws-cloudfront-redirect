@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.4.1 (2026-12-08)
+
+### Fix
+
+- Use the full FQDN for CloudFront aliases, the ACM cert, and the origin (DEV-448) (#17)
+
 ## 1.4.0 (2026-12-04)
 
 ### Feat
