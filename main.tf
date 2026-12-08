@@ -26,11 +26,11 @@ resource "aws_cloudfront_distribution" "this" {
   enabled         = true
   comment         = "Redirect ${local.fqdn} to ${var.destination}."
   is_ipv6_enabled = true
-  aliases         = [var.source_domain]
+  aliases         = [local.fqdn]
   price_class     = "PriceClass_100"
 
   origin {
-    domain_name         = var.source_domain
+    domain_name         = local.fqdn
     origin_id           = "redirect"
     connection_attempts = 1
     connection_timeout  = 1
@@ -86,7 +86,7 @@ resource "aws_cloudfront_distribution" "this" {
 resource "aws_acm_certificate" "this" {
   # Certificate is only needed when this module manages the distribution.
   for_each          = var.create_distribution ? toset(["this"]) : toset([])
-  domain_name       = var.source_domain
+  domain_name       = local.fqdn
   validation_method = "DNS"
 
   tags = local.tags
