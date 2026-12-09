@@ -2,9 +2,9 @@ output "certificate_validation_records" {
   description = <<-EOT
     The DNS records required to validate the ACM certificate. Only populated
     when this module manages the certificate (create_distribution is true
-    and certificate_arn isn't set).
+    and create_certificate is true).
     EOT
-  value = var.create_distribution && var.certificate_arn == null ? {
+  value = var.create_distribution && var.create_certificate ? {
     for dvo in aws_acm_certificate.this["this"].domain_validation_options :
     dvo.resource_record_name => dvo.resource_record_value
   } : null

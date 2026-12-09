@@ -85,7 +85,7 @@ resource "aws_cloudfront_distribution" "this" {
 
 resource "aws_acm_certificate" "this" {
   # Only needed when this module manages both the distribution and the cert.
-  for_each          = var.create_distribution && var.certificate_arn == null ? toset(["this"]) : toset([])
+  for_each          = var.create_distribution && var.create_certificate ? toset(["this"]) : toset([])
   domain_name       = local.fqdn
   validation_method = "DNS"
 
@@ -115,7 +115,7 @@ resource "aws_route53_record" "this" {
 
 resource "aws_route53_record" "validation" {
   # Validation records are only needed when this module manages the certificate.
-  for_each = var.create_distribution && var.create_records && var.certificate_arn == null ? {
+  for_each = var.create_distribution && var.create_records && var.create_certificate ? {
     for dvo in aws_acm_certificate.this["this"].domain_validation_options : dvo.domain_name => {
       name    = dvo.resource_record_name
       record  = dvo.resource_record_value
@@ -134,7 +134,7 @@ resource "aws_route53_record" "validation" {
 
 resource "aws_acm_certificate_validation" "this" {
   # Without create_records, fqdns are omitted and ACM just waits on records created elsewhere.
-  for_each                = var.create_distribution && var.certificate_arn == null && local.validate_certificate ? toset(["this"]) : toset([])
+  for_each                = var.create_distribution && var.create_certificate && local.validate_certificate ? toset(["this"]) : toset([])
   certificate_arn         = aws_acm_certificate.this["this"].arn
   validation_record_fqdns = var.create_records ? [for record in aws_route53_record.validation : record.fqdn] : null
 }

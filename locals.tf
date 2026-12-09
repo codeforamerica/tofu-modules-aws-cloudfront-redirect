@@ -9,7 +9,7 @@ locals {
   # Matches the for_each conditions on aws_acm_certificate/_validation above,
   # so referencing ["this"] here is always safe.
   acm_certificate_arn = (
-    var.certificate_arn != null ? var.certificate_arn :
+    !var.create_certificate ? var.certificate_arn :
     local.validate_certificate ? aws_acm_certificate_validation.this["this"].certificate_arn :
     aws_acm_certificate.this["this"].arn
   )
