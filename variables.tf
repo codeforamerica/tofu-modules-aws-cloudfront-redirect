@@ -25,11 +25,8 @@ variable "validate_certificate" {
 variable "create_certificate" {
   type        = bool
   description = <<-EOT
-    Create and validate this module's own ACM certificate. Set to false when
-    an already-validated certificate_arn is provided instead. Kept separate
-    from certificate_arn itself so this can gate for_each -- certificate_arn's
-    value may not be known until apply when it comes from a resource created
-    elsewhere.
+    Create and validate this module's own ACM certificate. Set to `false`
+    when `certificate_arn` is provided.
     EOT
   default     = true
 }

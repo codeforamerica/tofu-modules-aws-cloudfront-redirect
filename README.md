@@ -111,7 +111,7 @@ module "redirect" {
 | logging_bucket   | The S3 bucket used for logging. Required when `create_distribution` is `true`.                                                                  | `string`      | `null`  | no       |
 | source_domain    | Domain to redirect from. This should match the hosted zone when creating verification records.                                                  | `string`      | n/a     | yes      |
 | certificate_arn  | ARN of an existing, validated ACM certificate to use for the distribution instead of creating one. Required when `create_certificate` is `false`; ignored otherwise. | `string` | `null` | no |
-| create_certificate | Create and validate this module's own ACM certificate. Set to `false` when an already-validated `certificate_arn` is provided instead. | `bool` | `true` | no |
+| create_certificate | Create and validate this module's own ACM certificate. Set to `false` when `certificate_arn` is provided. | `bool` | `true` | no |
 | create_distribution | Create a new CloudFront distribution. Set to `false` to only create the redirect function and attach it to an existing distribution via the `function_arn` output. | `bool` | `true` | no |
 | create_records   | Create DNS records using Route 53. A hosted zone matching the source domain must exist. If `false`, validation records must be created some other way; see `validate_certificate`. Only applies when `create_distribution` is `true`. | `bool`        | `true`  | no       |
 | forward_query    | Forward the incoming request's query string to the destination.                                                                                 | `bool`        | `true`  | no       |
