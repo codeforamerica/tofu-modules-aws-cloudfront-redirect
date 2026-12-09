@@ -1,7 +1,9 @@
 output "certificate_validation_records" {
-  description = "The DNS records required to validate the ACM certificate. Only populated when `create_distribution` is `true`."
-  # Returns null when not managing the distribution, as there is no certificate to validate.
-  value = var.create_distribution ? {
+  description = <<-EOT
+    The DNS records required to validate the ACM certificate. Only populated
+    when `create_distribution` and `create_certificate` are both `true`.
+    EOT
+  value = var.create_distribution && var.create_certificate ? {
     for dvo in aws_acm_certificate.this["this"].domain_validation_options :
     dvo.resource_record_name => dvo.resource_record_value
   } : null
@@ -9,11 +11,7 @@ output "certificate_validation_records" {
 
 output "certificate_arn" {
   description = "The ARN of the ACM certificate. Only populated when `create_distribution` is `true`."
-  value = var.create_distribution ? (
-    local.validate_certificate
-    ? aws_acm_certificate_validation.this["this"].certificate_arn
-    : aws_acm_certificate.this["this"].arn
-  ) : null
+  value       = var.create_distribution ? local.acm_certificate_arn : null
 }
 
 output "cloudfront_dns" {

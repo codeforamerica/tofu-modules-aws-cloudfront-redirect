@@ -22,6 +22,30 @@ variable "validate_certificate" {
   default     = true
 }
 
+variable "create_certificate" {
+  type        = bool
+  description = <<-EOT
+    Create and validate this module's own ACM certificate. Set to `false`
+    when `certificate_arn` is provided.
+    EOT
+  default     = true
+}
+
+variable "certificate_arn" {
+  type        = string
+  description = <<-EOT
+    ARN of an existing, validated ACM certificate to use for the
+    distribution instead of creating one. Required when
+    `create_certificate` is `false`; ignored otherwise.
+    EOT
+  default     = null
+
+  validation {
+    condition     = var.create_certificate || var.certificate_arn != null
+    error_message = "certificate_arn is required when create_certificate is false."
+  }
+}
+
 variable "destination" {
   type        = string
   description = <<-EOT
