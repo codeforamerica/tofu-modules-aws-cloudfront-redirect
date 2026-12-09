@@ -37,8 +37,9 @@ variable "create_certificate" {
 variable "certificate_arn" {
   type        = string
   description = <<-EOT
-    ARN of an already-validated ACM certificate to use for the distribution.
-    Required when create_certificate is false; ignored otherwise.
+    ARN of an existing, validated ACM certificate to use for the
+    distribution instead of creating one. Required when
+    `create_certificate` is `false`; ignored otherwise.
     EOT
   default     = null
 
