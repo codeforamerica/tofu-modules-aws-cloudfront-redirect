@@ -22,6 +22,17 @@ variable "validate_certificate" {
   default     = true
 }
 
+variable "certificate_arn" {
+  type        = string
+  description = <<-EOT
+    ARN of an existing, already-validated ACM certificate to use for the
+    distribution instead of creating one. When set, this module creates no
+    certificate of its own -- create_records and validate_certificate are
+    ignored.
+    EOT
+  default     = null
+}
+
 variable "destination" {
   type        = string
   description = <<-EOT
